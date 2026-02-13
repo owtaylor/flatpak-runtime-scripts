@@ -586,6 +586,7 @@ global_package_ignore_patterns = [
     "^aspell.*",
     '^avahi-tools$',
     '^avahi-ui-tools$',
+    '^cowsay$',
     "^cyrus-sasl$",
     "^dav1d$",
     '^enchant2-nuspell$',
@@ -621,6 +622,7 @@ global_package_ignore_patterns = [
     '^libtiff-tools$',
     '^libxkbcommon-utils$',
     '^libvpx-utils$',
+    '^mesa-libd3d-devel$',
     '^nuspell*',
     '^openssh$',
     '^openssl-pkcs11$',  # replaced by pkcs11-provider

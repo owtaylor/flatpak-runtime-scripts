@@ -10,13 +10,22 @@ flatpak:
             directory: lib64/GL
             versions: @RELEASE@;1.4
             add-ld-path: lib
-            merge-dirs: egl/egl_external_platform.d;glvnd/egl_vendor.d;lib/clc;lib/d3d;lib/dri;lib/gallium-pipe;lib/gbm;OpenCL/vendors;vdpau;vulkan/explicit_layer.d;vulkan/icd.d;vulkan/implicit_layer.d
+            merge-dirs: egl/egl_external_platform.d;glvnd/egl_vendor.d;lib/clc;lib/dri;lib/gbm;OpenCL/vendors;vdpau;vulkan/explicit_layer.d;vulkan/icd.d;vulkan/implicit_layer.d
             subdirectories: true
             autodelete: false
             no-autodownload: true
             download-if: active-gl-driver
             enable-if: active-gl-driver
             autoprune-unless: active-gl-driver
+        org.freedesktop.Platform.GL:
+            directory: lib64/GL
+            version: '1.4'
+            add-ld-path: lib
+            merge-dirs: egl/egl_external_platform.d;glvnd/egl_vendor.d;lib/gbm;OpenCL/vendors;vulkan/icd.d;vulkan/implicit_layer.d
+            subdirectories: true
+            autodelete: false
+            no-autodownload: true
+            enable-if: active-gl-driver
         @ID_PREFIX@.Platform.VAAPI.Intel:
             directory: lib64/dri-intel-vaapi
             add-ld-path: lib
@@ -39,14 +48,19 @@ flatpak:
         @ID_PREFIX@.Platform.Locale:
             directory: share/runtime/locale
             autodelete: true
-        @ID_PREFIX@.Platform.GStreamer:
-            directory: lib64/extensions/gstreamer-1.0
+        @ID_PREFIX@.Platform.Codecs:
+            directory: lib64/codecs
+            add-ld-path: lib
+            merge-dirs: bin;lib/dri;lib/gstreamer-1.0;lib/libheif;share/gstreamer-1.0/presets
             subdirectories: true
             no-autodownload: true
         org.freedesktop.Platform.openh264:
             directory: lib64/openh264
             version: '2.5.1'
             add-ld-path: extra
+            no-autodownload: true
+        @ID_PREFIX@.Platform.tessdata:
+            directory: share/tesseract/tessdata
             no-autodownload: true
         @ID_PREFIX@.Gtk3theme:
             directory: share/runtime/share/themes
@@ -64,11 +78,13 @@ flatpak:
         --env=ALSA_CONFIG_DIR=/usr/share/alsa
         --env=ALSA_CONFIG_PATH=/usr/share/alsa/alsa.conf
         --env=GI_TYPELIB_PATH=/app/lib64/girepository-1.0
-        --env=GST_PLUGIN_SYSTEM_PATH=/app/lib64/gstreamer-1.0:/usr/lib64/extensions/gstreamer-1.0:/usr/lib64/gstreamer-1.0
-        --env=LIBVA_DRIVERS_PATH=/usr/lib64/dri-intel-vaapi:/usr/lib64/dri-nvidia-vaapi:/usr/lib64/GL/lib/dri
+        --env=GST_PLUGIN_SYSTEM_PATH=/app/lib64/gstreamer-1.0:/usr/lib64/codecs/lib/gstreamer-1.0:/usr/lib64/gstreamer-1.0
+        --env=GST_PRESET_PATH=/usr/lib64/codecs/share/gstreamer-1.0/presets
+        --env=LIBHEIF_PLUGIN_PATH=/usr/lib64/codecs/lib/libheif:/usr/lib64/libheif
+        --env=LIBVA_DRIVERS_PATH=/usr/lib64/codecs/lib/dri:/usr/lib64/dri-intel-vaapi:/usr/lib64/dri-nvidia-vaapi:/usr/lib64/GL/lib/dri
         --env=LUA_PATH="/app/share/lua/5.4/?.lua;/app/share/lua/5.4/?/init.lua;/app/lib64/lua/5.4/?.lua;/app/lib64/lua/5.4/?/init.lua;;"
         --env=LUA_CPATH="/app/lib64/lua/5.4/?.so;;"
-        --env=PATH=/app/sbin:/app/bin:/usr/sbin:/usr/bin
+        --env=PATH=/app/bin:/app/sbin:/usr/lib64/codecs/bin:/usr/bin
         --env=PINENTRY_BINARY=/usr/bin/pinentry-gnome3
         --env=PYTHONUSERBASE=/var/data/python
         --env=TCLLIBPATH=/app/lib64/tcl8.6
@@ -106,9 +122,9 @@ flatpak:
 
         # Create symlinks to expected locations from GL extensions
         rm -fr /etc/{egl,glvnd,OpenCL,vulkan}
-        rm -fr /usr/lib64/{clc,d3d,dri,gallium-pipe,gbm,vdpau}/
+        rm -fr /usr/lib64/{clc,dri,gbm,vdpau}/
         ln -s ../lib64/GL/{egl,glvnd,OpenCL,vulkan} /etc/
-        ln -s GL/lib/{clc,d3d,dri,gbm,gallium-pipe} GL/vdpau /usr/lib64/
+        ln -s GL/lib/{clc,dri,gbm} GL/vdpau /usr/lib64/
         # Provide driver implementations with GL extensions
         rm -f /usr/lib64/libdrm_*.so*
 
@@ -119,6 +135,9 @@ flatpak:
         # Create symlinks to expected locations from Vulkan extensions
         rm -fr /usr/share/vulkan
         ln -s ../lib64/vulkan/share/vulkan /usr/share/vulkan
+
+        # Prepare mountpoint for tessdata extension
+        rm -fr /usr/share/tesseract/tessdata/*
 
         touch -d @0 /usr/share/fonts /usr/share/fonts/*
         fc-cache -rs
@@ -153,6 +172,13 @@ flatpak:
             case $l in en) continue ;; esac
             rm -f $f
             ln -sf ../runtime/locale/$l/mythes/$f .
+        done
+        cd /usr/share/qt6/translations
+        for f in *.qm; do
+            l=`echo $f | sed -e 's/[^-_\.]*_\([^-_\.]*\)[-_\.].*/\1/'`
+            case $l in en) continue ;; esac
+            rm -f $f
+            ln -sf ../../runtime/locale/$l/qt6/$f .
         done
 
     packages: []
