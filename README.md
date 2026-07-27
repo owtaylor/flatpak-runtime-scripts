@@ -1,3 +1,5 @@
+### NOTE: This project has moved to <https://forge.fedoraproject.org/flatpak/flatpak-runtime-scripts>
+
 # flatpaks/flatpak-runtime
 
 This git repository holds container definition file for the Fedora Flatpak runtimes.
